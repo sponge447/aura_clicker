@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aura Clicker</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Nunito',sans-serif;background:linear-gradient(135deg,#0a0a1a 0%,#1a1030 40%,#0d1525 100%);color:#e0d4ff;min-height:100vh;overflow-x:hidden}
+.view{display:none;min-height:100vh;padding-bottom:52px}
+.view.active{display:block}
+.main-view{display:none;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;text-align:center;padding:20px}
+.main-view.active{display:flex}
+.aura-count{font-size:2.1rem;font-weight:900;color:#c4a0ff;text-shadow:0 0 25px rgba(180,120,255,.6);word-break:break-all;margin-bottom:4px}
+.aps{font-size:.95rem;color:#9b8ec0;margin-bottom:8px}
+.multiplier-display{background:linear-gradient(90deg,#4a2080,#7b3db8);padding:6px 18px;border-radius:20px;font-size:.9rem;font-weight:700;margin-bottom:18px;border:1px solid #b070ff}
+.aura-btn{width:190px;height:190px;border-radius:50%;border:none;background:radial-gradient(circle at 35% 35%,#e0b0ff,#9b40e0,#5a1890);box-shadow:0 0 0 8px #3a1860,0 0 0 14px #1a0a30,0 0 40px rgba(160,80,255,.5);cursor:pointer;font-size:4.2rem;display:flex;align-items:center;justify-content:center;user-select:none;transition:transform .08s;position:relative}
+.aura-btn:hover{transform:scale(1.06)}
+.aura-btn:active{transform:scale(.92)}
+.click-power{margin-top:12px;font-size:.9rem;color:#9b8ec0}
+.main-buttons{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap;justify-content:center}
+.nav-btn,.rebirth-btn{padding:11px 22px;border-radius:12px;font-weight:700;font-size:.92rem;cursor:pointer;transition:all .15s;border:2px solid}
+.nav-btn{background:linear-gradient(135deg,#2a1850,#4a2880);border-color:#8b5cf6;color:#e0d4ff}
+.nav-btn:hover{transform:scale(1.05);box-shadow:0 0 20px rgba(139,92,246,.4)}
+.rebirth-btn{background:linear-gradient(135deg,#5a2060,#9b30a0);border-color:#e070b0;color:#fff}
+.rebirth-btn:hover:not(:disabled){transform:scale(1.05);box-shadow:0 0 20px rgba(224,112,176,.5)}
+.rebirth-btn:disabled{opacity:.4;cursor:not-allowed}
+.rebirth-info{font-size:.78rem;color:#c490b0;margin-top:8px}
+.stack-option{margin-top:10px;font-size:.85rem;color:#b0a0d0;display:none}
+.stack-option.visible{display:block}
+.stack-option input{margin-right:6px;accent-color:#b070ff}
+.player-name{font-size:.85rem;color:#9b8ec0;margin-bottom:6px}
+.player-name span{color:#c4a0ff;font-weight:700;cursor:pointer;text-decoration:underline}
+.shop-view{padding:16px}
+.shop-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:10px}
+.shop-header h2{color:#c4a0ff;font-size:1.25rem}
+.back-btn{padding:8px 16px;background:#2a1850;border:1px solid #8b5cf6;border-radius:8px;color:#e0d4ff;font-weight:700;cursor:pointer}
+.back-btn:hover{background:#3a2860}
+.shop-tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.shop-tab{padding:8px 16px;background:rgba(40,25,70,.8);border:1px solid #5a3a90;border-radius:8px;color:#b0a0d0;font-weight:700;cursor:pointer;font-size:.88rem}
+.shop-tab.active{background:linear-gradient(135deg,#4a2880,#6b40b0);border-color:#c4a0ff;color:#fff}
+.shop-content{display:none}.shop-content.active{display:block}
+.shop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.item{display:flex;align-items:center;gap:10px;background:rgba(40,25,70,.7);border:1px solid #5a3a90;border-radius:10px;padding:11px;cursor:pointer;transition:all .15s}
+.item:hover:not(.disabled):not(.bought){background:rgba(70,40,120,.8);border-color:#c4a0ff;transform:translateY(-2px)}
+.disabled{opacity:.4;cursor:not-allowed!important}
+.bought{opacity:.35;cursor:default!important;border-color:#2e7d32!important}
+.item-icon{font-size:1.6rem;width:38px;text-align:center}
+.item-info{flex:1;min-width:0}
+.item-name{font-weight:700;font-size:.88rem}
+.item-desc{font-size:.72rem;color:#9b8ec0}
+.item-cost{font-weight:700;color:#c4a0ff;font-size:.82rem;white-space:nowrap}
+.prestige-points{text-align:center;font-size:1rem;color:#e070b0;font-weight:700;margin-bottom:12px}
+.float-num{position:fixed;font-weight:900;font-size:1.25rem;color:#c4a0ff;pointer-events:none;animation:floatUp .8s ease-out forwards;text-shadow:0 0 10px rgba(180,120,255,.8);z-index:200}
+@keyframes floatUp{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-80px) scale(1.3)}}
+.stats{position:fixed;bottom:0;left:0;right:0;background:rgba(10,8,20,.95);border-top:2px solid #4a3080;padding:7px 12px;display:flex;justify-content:center;gap:18px;font-size:.74rem;color:#9b8ec0;z-index:100;flex-wrap:wrap}
+.stats span{color:#c4a0ff;font-weight:700}
+.admin-panel{display:none;position:fixed;top:20px;right:10px;width:330px;max-height:92vh;overflow:auto;background:rgba(15,8,25,.97);border:2px solid #ff4444;border-radius:12px;padding:16px;z-index:300;box-shadow:0 0 30px rgba(255,0,0,.3)}
+.admin-panel.open{display:block}
+.admin-close{position:absolute;top:6px;right:10px;background:none;border:none;color:#ff6666;font-size:1.3rem;cursor:pointer;font-weight:700}
+.admin-panel h3{color:#ff6666;margin-bottom:12px;text-align:center;font-size:1rem}
+.admin-panel label{display:block;font-size:.8rem;color:#9b8ec0;margin-bottom:4px}
+.admin-panel input{width:100%;padding:6px 10px;margin-bottom:10px;background:#1a1030;border:1px solid #5a3a90;border-radius:6px;color:#c4a0ff;font-size:.9rem}
+.admin-panel button{width:100%;padding:8px;margin-bottom:8px;background:#4a1830;border:1px solid #ff4444;border-radius:8px;color:#ffaaaa;font-weight:700;cursor:pointer;font-size:.85rem}
+.admin-panel button:hover{background:#6a2840}
+.golden{position:fixed;font-size:2.7rem;cursor:pointer;z-index:50;animation:pulse .6s ease-in-out infinite alternate;filter:drop-shadow(0 0 15px #c4a0ff)}
+@keyframes pulse{from{transform:scale(1) rotate(-5deg)}to{transform:scale(1.15) rotate(5deg)}}
+.lb-list{max-width:500px;margin:0 auto}
+.lb-row{display:flex;align-items:center;gap:12px;background:rgba(40,25,70,.7);border:1px solid #5a3a90;border-radius:10px;padding:12px 16px;margin-bottom:8px}
+.lb-rank{font-weight:900;color:#c4a0ff;width:28px}
+.lb-name{flex:1;font-weight:700}
+.lb-score{color:#e070b0;font-weight:700}
+.lb-you{border-color:#c4a0ff;background:rgba(80,40,140,.5)}
+.name-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:400;align-items:center;justify-content:center}
+.name-modal.open{display:flex}
+.name-box{background:#1a1030;border:2px solid #8b5cf6;border-radius:16px;padding:28px;text-align:center;width:min(340px,90vw)}
+.name-box h3{color:#c4a0ff;margin-bottom:14px}
+.name-box input{width:100%;padding:10px;margin-bottom:14px;background:#0d0a1a;border:1px solid #5a3a90;border-radius:8px;color:#e0d4ff;font-size:1rem;text-align:center}
+.name-box button{padding:10px 24px;background:linear-gradient(135deg,#4a2880,#6b40b0);border:none;border-radius:10px;color:#fff;font-weight:700;cursor:pointer;font-size:1rem}
+.ag{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}.ag button{margin:0!important;font-size:.76rem!important;padding:7px 4px!important}
+.admin-panel h4{color:#ffb0b0;font-size:.85rem;margin:10px 0 6px;border-top:1px solid #5a2030;padding-top:8px}
+.admin-panel select,.admin-panel textarea{width:100%;padding:6px;margin-bottom:8px;background:#1a1030;border:1px solid #5a3a90;border-radius:6px;color:#c4a0ff}
+.ag.help button{border-color:#44ff88!important;color:#aaffcc!important;background:#143a28!important}
+.toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#1a1030;border:2px solid #c4a0ff;border-radius:12px;padding:10px 18px;z-index:500;font-weight:700;max-width:90vw;text-align:center;box-shadow:0 0 25px rgba(180,120,255,.5)}
+.skin-info{font-size:.75rem;color:#9b8ec0;margin-bottom:8px}
+.lb-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#555;margin-right:6px}.lb-dot.on{background:#4f4;box-shadow:0 0 6px #4f4}
+html.fx-flip .view{transform:rotate(180deg)}html.fx-mirror .view{transform:scaleX(-1)}
+html.fx-spin .view{animation:hspin 3s linear infinite}@keyframes hspin{to{filter:hue-rotate(360deg)}}
+html.fx-shake .view{animation:shk .12s infinite}@keyframes shk{0%{transform:translate(3px,3px)}50%{transform:translate(-3px,-3px)}100%{transform:translate(3px,-3px)}}
+html.fx-tiny .aura-btn{width:50px;height:50px;font-size:1.2rem}html.fx-giant .aura-btn{width:320px;height:320px;font-size:8rem}html.fx-blur .aura-btn{filter:blur(7px)}
+:root{--a1:#e0b0ff;--a2:#9b40e0;--a3:#5a1890;--bg1:#0a0a1a;--bg2:#1a1030;--bg3:#0d1525;--pw:1}
+body{background:linear-gradient(135deg,var(--bg1) 0%,var(--bg2) 40%,var(--bg3) 100%)}
+#fxCanvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}
+.aura-btn{background:radial-gradient(circle at 35% 35%,var(--a1),var(--a2),var(--a3));box-shadow:0 0 0 8px var(--bg2),0 0 0 14px var(--bg1),0 0 55px var(--a2)}
+.aura-btn::before{content:'';position:absolute;inset:-34px;border-radius:50%;background:conic-gradient(var(--a1),transparent 20%,var(--a2) 45%,transparent 65%,var(--a1));filter:blur(16px);opacity:.85;animation:auraSpin 5s linear infinite;z-index:-1;pointer-events:none}
+.aura-btn::after{content:'';position:absolute;inset:-6px;border-radius:50%;border:3px solid var(--a1);opacity:0;animation:auraPulse 2.4s ease-out infinite;pointer-events:none}
+@keyframes auraSpin{from{transform:rotate(0) scale(var(--pw))}to{transform:rotate(360deg) scale(var(--pw))}}
+@keyframes auraPulse{0%{opacity:.8;transform:scale(1)}100%{opacity:0;transform:scale(1.9)}}
+.aura-count,.item-cost,.shop-header h2,.lb-rank,.stats span,.float-num{color:var(--a1)}
+.aura-count{text-shadow:0 0 25px var(--a2)}
+.multiplier-display{background:linear-gradient(90deg,var(--a3),var(--a2));border-color:var(--a1)}
+.nav-btn,.back-btn,.name-box button{background:linear-gradient(135deg,var(--bg2),var(--a3));border-color:var(--a2)}
+.shop-tab.active{background:linear-gradient(135deg,var(--a3),var(--a2));border-color:var(--a1)}
+.item,.lb-row,.shop-tab{border-color:var(--a3)}.item:hover:not(.disabled):not(.bought){border-color:var(--a1)}
+.stats{border-top-color:var(--a3)}
+.aura-btn{background:none!important;box-shadow:none!important;border-radius:0!important;width:min(300px,80vw)!important;height:min(340px,90vw)!important;padding:0;outline:none}
+.aura-btn::before,.aura-btn::after{display:none!important}
+.aura-btn:hover{transform:scale(1.04)}.aura-btn svg{pointer-events:none}
+.aura-btn.hue svg{animation:hspin 6s linear infinite}
+</style>
+</head>
+<body>
+<canvas id="fxCanvas"></canvas>
+<div class="name-modal" id="nameModal">
+  <div class="name-box">
+    <h3>Kies je spelersnaam</h3>
+    <input type="text" id="nameInput" maxlength="16" placeholder="Jouw naam..." value="">
+    <button onclick="saveName()">Opslaan</button>
+  </div>
+</div>
+
+<div class="admin-panel" id="adminPanel">
+  <button class="admin-close" onclick="toggleAdmin()">×</button>
+  <h3>🔧 Admin Panel</h3>
+  <h4 style="border:0;margin-top:0">👤 Alleen jezelf</h4>
+  <label>Aura toevoegen:</label>
+  <input type="text" id="adminAura" value="1e12">
+  <div class="ag"><button onclick="adminAddAura()">+ Aura geven</button><button onclick="adminMaxClick()">Max Klikkracht</button>
+  <button onclick="adminUnlockAll()">Alle upgrades</button><button onclick="adminGodMode()">⚡ God Mode</button>
+  <button onclick="toggleAutoClick()">🤖 Auto-click 1ms</button><button onclick="adminSkin()">🎨 Volgende skin</button></div>
+  <label>Rebirth level:</label>
+  <input type="number" id="adminRebirth" value="1" min="0">
+  <div class="ag"><button onclick="adminSetRebirth()">Rebirth zetten</button><button onclick="adminReset()">🔄 Reset alles</button></div>
+  <div id="adminGlobal" style="display:none">
+  <h4>🌍 Spelers (live)</h4>
+  <div id="adminOnline" style="font-size:.78rem;color:#9b8ec0;margin-bottom:6px"></div>
+  <label>Doelwit:</label><select id="evTarget"><option value="all">👥 Alle spelers</option></select>
+  <div class="ag"><div><label>Duur (sec)</label><input id="evDur" value="60"></div><div><label>Bedrag (aura/⭐/aantal)</label><input id="evAmt" value="1e9"></div>
+  <div><label>Boost/Slow factor</label><input id="evMult" value="10"></div><div></div></div>
+  <label>Bericht:</label><input id="evText" maxlength="120" value="Hallo allemaal! 👋">
+  <h4>💚 Helpen</h4><div class="ag help" id="evHelp"></div>
+  <h4>😈 Trollen</h4><div class="ag" id="evTroll"></div>
+  <div class="ag"><button onclick="sendEvent('clear')">🛑 Stop alle effecten</button><button onclick="adminKick()">🗑️ Speler van board</button></div>
+  
+  </div>
+  <div id="adminLocalNote" style="font-size:.72rem;color:#9b8ec0">Globale acties werken alleen als je de gepubliceerde versie als eigenaar opent.</div>
+</div>
+
+<div class="main-view view active" id="mainView">
+  <div class="player-name">Speler: <span id="playerNameDisplay" onclick="openNameModal()">Speler</span></div>
+  <div class="skin-info" id="skinInfo"></div>
+  <div class="aura-count" id="auraCount">0 aura</div>
+  <div class="aps" id="apsDisplay">per seconde: 0</div>
+  <div class="multiplier-display" id="multDisplay">🌟 Multiplier: x1</div>
+  <button class="aura-btn" id="auraBtn" onclick="clickAura(event)">✨</button>
+  <div class="click-power" id="clickPower">Kracht per klik: 1</div>
+  <div class="main-buttons">
+    <button class="nav-btn" onclick="showView('shop')">🛒 Shops</button>
+    <button class="nav-btn" onclick="showView('leaderboard')">🏆 Leaderboard</button>
+    <button class="nav-btn" onclick="showView('skins')">🎨 Skins</button>
+    <button class="rebirth-btn" id="rebirthBtn" onclick="doRebirth()" disabled>🔄 Rebirth</button>
+  </div>
+  <div class="rebirth-info" id="rebirthInfo">Nodig: 1 miljoen aura</div>
+  <div class="stack-option" id="stackOption">
+    <label><input type="checkbox" id="stackCheck"> Stack rebirths (meerdere niveaus tegelijk)</label>
+  </div>
+</div>
+
+<div class="shop-view view" id="shopView">
+  <div class="shop-header">
+    <h2>🛒 Shops</h2>
+    <div>
+      <span id="shopAura" style="color:#c4a0ff;font-weight:700;margin-right:12px"></span>
+      <button class="back-btn" onclick="showView('main')">← Terug</button>
+    </div>
+  </div>
+  <div class="shop-tabs">
+    <button class="shop-tab active" onclick="showTab('buildings')">🏭 Gebouwen</button>
+    <button class="shop-tab" onclick="showTab('upgrades')">⬆️ Upgrades</button>
+    <button class="shop-tab" onclick="showTab('prestige')">🌌 Rebirth Shop</button>
+    <button class="shop-tab" onclick="showTab('auto')">🤖 Auto-Clicker</button>
+    <button class="shop-tab" id="secretTabBtn" style="display:none;border-color:#ff4466;color:#ff8899" onclick="showTab('secret')">👁️ Secret Shop</button>
+  </div>
+  <div class="shop-content active" id="tab-buildings"><div class="shop-grid" id="buildings"></div></div>
+  <div class="shop-content" id="tab-upgrades"><div class="shop-grid" id="upgrades"></div></div>
+  <div class="shop-content" id="tab-prestige">
+    <div class="prestige-points" id="prestigePoints">⭐ Prestige punten: 0</div>
+    <div class="shop-grid" id="prestigeShop"></div>
+  </div>
+  <div class="shop-content" id="tab-auto">
+    <div class="prestige-points" style="color:#88ffaa">🤖 Auto-Clicker Shop · koop snellere auto-klik</div>
+    <div class="shop-grid" id="autoShop"></div>
+  </div>
+  <div class="shop-content" id="tab-secret">
+    <div class="prestige-points" style="color:#ff6688">👁️ Secret Shop · alleen met 30+ rebirths</div>
+    <div class="shop-grid" id="secretShop"></div>
+  </div>
+</div>
+
+<div class="shop-view view" id="leaderboardView">
+  <div class="shop-header">
+    <h2>🏆 Leaderboard</h2>
+    <button class="back-btn" onclick="showView('main')">← Terug</button>
+  </div>
+  <p style="text-align:center;color:#9b8ec0;margin-bottom:14px;font-size:.85rem"><span id="lbNote">Laden…</span></p>
+  <div class="lb-list" id="lbList"></div>
+</div>
+
+<div class="shop-view view" id="skinView">
+  <div class="shop-header"><h2>🎨 Aura Skins</h2><button class="back-btn" onclick="showView('main')">← Terug</button></div>
+  <p id="skinNote" style="text-align:center;color:#9b8ec0;margin-bottom:14px;font-size:.85rem"></p>
+  <div class="shop-grid" id="skinGrid"></div>
+</div>
+
+<div class="stats">
+  <div>Geklikt: <span id="totalClicks">0</span></div>
+  <div>Totaal: <span id="totalEarned">0</span></div>
+  <div>Gebouwen: <span id="totalBuildings">0</span></div>
+  <div>Rebirths: <span id="totalRebirths">0</span></div>
+  <div>Volgende: <span id="nextMult">x2</span></div>
+  <div id="autoStatus" style="display:none;color:#7fff7f">🤖 Auto-Clicker AAN</div>
+</div>
+
+<script>
+var eventMult=1,fxActive={},myId=null,dbh=null,isOwner=false,lifeBase=0,dirty=false,lastFloat=0,lastPush=0,players=[],skinOff=0,curSkin=-1,clearTs=0;
+function format(n){n=Number(n);if(!isFinite(n)||n<0)n=0;const s=['','K','M','B','T','Qa','Qi','Sx','Sp','Oc','No','Dc','UDc','DDc','TDc','QaDc','QiDc','SxDc','SpDc','OcDc','NoDc','Vg'];if(n<1000)return n<100&&n%1?(Math.round(n*10)/10).toLocaleString('nl-NL'):Math.floor(n).toLocaleString('nl-NL');const exp=Math.floor(Math.log10(n)/3);const idx=Math.min(exp,s.length-1);const val=n/Math.pow(10,idx*3);return val.toFixed(val>=100?0:val>=10?1:2)+' '+s[idx]}
+
+let playerName=localStorage.getItem('aura_name')||'';
+let aura=0,totalEarned=0,totalClicks=0;
+let baseClickPower=1,upgradeClickBonus=0,upgradeCpsBonus=0;
+let rebirthLevel=0,prestigePoints=0,totalRebirths=0,cps=0;
+let autoClicker=false,autoInterval=null;
+let autoClickerLevel=0; // 0 = uit, 1+ = gekocht
+const autoClickerShop=[
+  {id:'ac1',name:'Auto Klik I',icon:'🤖',cost:5e4,desc:'Auto-klik elke 500ms',level:1,interval:500},
+  {id:'ac2',name:'Auto Klik II',icon:'🤖',cost:5e6,desc:'Auto-klik elke 250ms',level:2,interval:250},
+  {id:'ac3',name:'Auto Klik III',icon:'🤖',cost:5e8,desc:'Auto-klik elke 100ms',level:3,interval:100},
+  {id:'ac4',name:'Auto Klik IV',icon:'🤖',cost:5e10,desc:'Auto-klik elke 50ms',level:4,interval:50},
+  {id:'ac5',name:'Auto Klik V',icon:'🤖',cost:5e13,desc:'Auto-klik elke 25ms',level:5,interval:25},
+  {id:'ac6',name:'Quantum Klik',icon:'⚡',cost:5e16,desc:'Auto-klik elke 10ms',level:6,interval:10},
+  {id:'ac7',name:'Hyper Klik',icon:'💫',cost:5e20,desc:'Auto-klik elke 5ms',level:7,interval:5},
+  {id:'ac8',name:'God Klik',icon:'👑',cost:5e24,desc:'Auto-klik elke 1ms',level:8,interval:1},
+];
+function getAutoInterval(){
+  if(autoClickerLevel<=0) return null;
+  if(autoClickerLevel>=99) return 1; // admin
+  const item=autoClickerShop.find(x=>x.level===autoClickerLevel);
+  return item?item.interval:500;
+}
+function applyAutoClicker(){
+  if(autoInterval){clearInterval(autoInterval);autoInterval=null}
+  const ms=getAutoInterval();
+  if(ms!=null && autoClickerLevel>0){
+    autoClicker=true;
+    autoInterval=setInterval(()=>clickAura({clientX:0,clientY:0}),ms);
+    const st=document.getElementById('autoStatus');
+    if(st){st.style.display='block';st.textContent='🤖 Auto-Clicker Lv'+autoClickerLevel+' ('+ms+'ms)';}
+  } else {
+    autoClicker=false;
+    const st=document.getElementById('autoStatus');
+    if(st) st.style.display='none';
+  }
+}
+function buyAutoClicker(id){
+  const item=autoClickerShop.find(x=>x.id===id);
+  if(!item||autoClickerLevel>=item.level||aura<item.cost) return;
+  // must buy in order
+  if(item.level!==autoClickerLevel+1) return;
+  aura-=item.cost;
+  autoClickerLevel=item.level;
+  applyAutoClicker();
+  updateUI();
+  saveLeaderboard();
+}
+
+const REBIRTH_BASE=2.5e6;
+function multForLevel(lvl){
+  // x1 → x2 → x3 → x4 → x8 → x16 ... tot x2^20 (cap zone)
+  // daarna +50% per rebirth i.p.v. x2
+  if(lvl<=0) return 1;
+  if(lvl===1) return 2;
+  if(lvl===2) return 3;
+  if(lvl===3) return 4;
+  const doubleLevels = lvl - 3; // hoeveel verdubbelingen
+  const maxDoubles = 78; // 4 * 2^78 ≈ 1.2e24 (septillion) before soft cap
+  if(doubleLevels <= maxDoubles){
+    return 4 * Math.pow(2, doubleLevels);
+  }
+  // na de cap: langzamer stijgen (+50% per level)
+  const base = 4 * Math.pow(2, maxDoubles);
+  const extra = doubleLevels - maxDoubles;
+  return base * Math.pow(1.5, extra);
+}
+function getMult(){ return multForLevel(rebirthLevel + bonusRebirthLevel); }
+function previewStackMult(levels){ return multForLevel(rebirthLevel + bonusRebirthLevel + levels); }
+function getNextMult(){ return multForLevel(rebirthLevel + bonusRebirthLevel + 1); }
+
+function getRebirthCost(level){return REBIRTH_BASE*Math.pow(5.5,level)}
+
+const buildings=[
+{id:'cursor',name:'Cursor',icon:'👆',baseCost:15,baseCps:0.1,owned:0},
+{id:'spark',name:'Vonk',icon:'⚡',baseCost:100,baseCps:1,owned:0},
+{id:'crystal',name:'Kristal',icon:'💎',baseCost:1100,baseCps:8,owned:0},
+{id:'shrine',name:'Heiligdom',icon:'🛕',baseCost:12000,baseCps:47,owned:0},
+{id:'nexus',name:'Nexus',icon:'🔮',baseCost:130000,baseCps:260,owned:0},
+{id:'beacon',name:'Baken',icon:'📡',baseCost:1.4e6,baseCps:1400,owned:0},
+{id:'temple',name:'Tempel',icon:'⛪',baseCost:2e7,baseCps:7800,owned:0},
+{id:'tower',name:'Toren',icon:'🗼',baseCost:3.3e8,baseCps:44000,owned:0},
+{id:'portal',name:'Portaal',icon:'🌀',baseCost:5.1e9,baseCps:260000,owned:0},
+{id:'realm',name:'Rijk',icon:'🌌',baseCost:7.5e10,baseCps:1.6e6,owned:0},
+{id:'dimension',name:'Dimensie',icon:'🕳️',baseCost:1e12,baseCps:1e7,owned:0},
+{id:'timecore',name:'Tijdkern',icon:'⏳',baseCost:1.4e13,baseCps:6.5e7,owned:0},
+{id:'void',name:'Leegte',icon:'🌑',baseCost:1.7e14,baseCps:4.3e8,owned:0},
+{id:'ascendant',name:'Ascendant',icon:'👑',baseCost:2.1e15,baseCps:2.9e9,owned:0},
+{id:'nebula',name:'Nevel',icon:'☁️',baseCost:3e16,baseCps:2e10,owned:0},
+{id:'quasar',name:'Quasar',icon:'🔆',baseCost:4.5e17,baseCps:1.5e11,owned:0},
+{id:'blackhole',name:'Zwart Gat',icon:'⚫',baseCost:7e18,baseCps:1.1e12,owned:0},
+{id:'galaxy',name:'Melkweg',icon:'🌌',baseCost:1e20,baseCps:8e12,owned:0},
+{id:'cluster',name:'Cluster',icon:'✨',baseCost:1.5e21,baseCps:6e13,owned:0},
+{id:'supercluster',name:'Supercluster',icon:'🪐',baseCost:2.5e22,baseCps:4.5e14,owned:0},
+{id:'universe',name:'Universum',icon:'🪐',baseCost:4e23,baseCps:3.5e15,owned:0},
+{id:'multiverse',name:'Multiversum',icon:'♾️',baseCost:6e24,baseCps:2.8e16,owned:0},
+{id:'omniversum',name:'Omniversum',icon:'👁️',baseCost:1e26,baseCps:2.2e17,owned:0},
+{id:'absolute',name:'Absolute',icon:'💎',baseCost:2e27,baseCps:1.8e18,owned:0},
+{id:'origin',name:'Oorsprong',icon:'🌅',baseCost:5e28,baseCps:1.5e19,owned:0},
+{id:'eternity',name:'Eeuwigheid',icon:'⌛',baseCost:1.2e30,baseCps:1.2e20,owned:0},
+{id:'infinity',name:'Oneindigheid',icon:'♾️',baseCost:3e31,baseCps:1e21,owned:0},
+{id:'reality',name:'Realiteit',icon:'🪞',baseCost:8e32,baseCps:8e21,owned:0},
+{id:'dream',name:'Droom',icon:'💭',baseCost:2e34,baseCps:7e22,owned:0},
+{id:'nightmare',name:'Nachtmerrie',icon:'😈',baseCost:6e35,baseCps:6e23,owned:0},
+{id:'chaos',name:'Chaos',icon:'🎲',baseCost:1.5e37,baseCps:5e24,owned:0},
+{id:'order',name:'Orde',icon:'⚖️',baseCost:4e38,baseCps:4e25,owned:0},
+{id:'balance',name:'Balans',icon:'☯️',baseCost:1e40,baseCps:3.5e26,owned:0},
+{id:'genesis',name:'Genesis',icon:'🌱',baseCost:3e41,baseCps:3e27,owned:0},
+{id:'apocalypse',name:'Apocalyps',icon:'🔥',baseCost:8e42,baseCps:2.5e28,owned:0},
+{id:'rebirthcore',name:'Rebirth Kern',icon:'🔄',baseCost:2e44,baseCps:2e29,owned:0},
+{id:'prestigehall',name:'Prestige Hal',icon:'🏛️',baseCost:6e45,baseCps:1.8e30,owned:0},
+{id:'stardust',name:'Sterrenstof',icon:'✨',baseCost:1.5e47,baseCps:1.5e31,owned:0},
+{id:'cosmicweb',name:'Kosmisch Web',icon:'🕸️',baseCost:4e48,baseCps:1.2e32,owned:0},
+{id:'voidforge',name:'Leegte Smederij',icon:'⚒️',baseCost:1e50,baseCps:1e33,owned:0},
+{id:'aethercore',name:'Aether Kern',icon:'💠',baseCost:3e51,baseCps:9e33,owned:0},
+{id:'celestial',name:'Hemels',icon:'👼',baseCost:8e52,baseCps:8e34,owned:0},
+{id:'divine',name:'Goddelijk',icon:'🛐',baseCost:2e54,baseCps:7e35,owned:0},
+{id:'transcend',name:'Transcendent',icon:'🕊️',baseCost:6e55,baseCps:6e36,owned:0},
+{id:'omnipotent',name:'Almachtig',icon:'⚡',baseCost:1.5e57,baseCps:5e37,owned:0},
+{id:'finality',name:'Finaliteit',icon:'🏁',baseCost:5e58,baseCps:4e38,owned:0},
+{id:'beyond',name:'Daarbuiten',icon:'🌌',baseCost:1.5e60,baseCps:3.5e39,owned:0},
+];
+
+const upgrades=[
+// Click - steeper costs
+{id:'c1',name:'Zwakke Aura',icon:'✨',cost:100,desc:'+1 klik +0.5/s',click:1,cps:0.5,bought:false},
+{id:'c2',name:'Sterke Aura',icon:'💫',cost:1500,desc:'+5 klik +2/s',click:5,cps:2,bought:false},
+{id:'c3',name:'Heldere Aura',icon:'🌟',cost:25e3,desc:'+25 klik +10/s',click:25,cps:10,bought:false},
+{id:'c4',name:'Krachtige Aura',icon:'💜',cost:4e5,desc:'+100 klik +50/s',click:100,cps:50,bought:false},
+{id:'c5',name:'Goddelijke Aura',icon:'🧿',cost:8e6,desc:'+500 klik +200/s',click:500,cps:200,bought:false},
+{id:'c6',name:'Kosmische Aura',icon:'🌌',cost:2e8,desc:'+2K klik +1K/s',click:2e3,cps:1e3,bought:false},
+{id:'c7',name:'Oneindige Aura',icon:'♾️',cost:5e9,desc:'+10K klik +5K/s',click:1e4,cps:5e3,bought:false},
+{id:'c8',name:'Multiversum Aura',icon:'🌠',cost:1.5e11,desc:'+50K klik +25K/s',click:5e4,cps:2.5e4,bought:false},
+{id:'c9',name:'Hyper Aura',icon:'☄️',cost:5e12,desc:'+200K klik +100K/s',click:2e5,cps:1e5,bought:false},
+{id:'c10',name:'Omega Aura',icon:'👁️',cost:2e14,desc:'+1M klik +500K/s',click:1e6,cps:5e5,bought:false},
+{id:'c11',name:'Singularity',icon:'🌀',cost:8e15,desc:'+5M klik +2M/s',click:5e6,cps:2e6,bought:false},
+{id:'c12',name:'Absolute Aura',icon:'👑',cost:4e17,desc:'+25M klik +10M/s',click:2.5e7,cps:1e7,bought:false},
+// Building mults
+{id:'b1',name:'Cursor Boost',icon:'👆',cost:1000,desc:'Cursors x2',click:1,building:'cursor',mult:2,bought:false},
+{id:'b2',name:'Vonkenregen',icon:'⚡',cost:5e3,desc:'Vonken x2',click:2,building:'spark',mult:2,bought:false},
+{id:'b3',name:'Kristal Focus',icon:'💎',cost:5e4,desc:'Kristallen x2',click:5,building:'crystal',mult:2,bought:false},
+{id:'b4',name:'Heilig Vuur',icon:'🔥',cost:6e5,desc:'Heiligdommen x2',click:15,building:'shrine',mult:2,bought:false},
+{id:'b5',name:'Nexus Core',icon:'🔮',cost:8e6,desc:'Nexus x2',click:40,building:'nexus',mult:2,bought:false},
+{id:'b6',name:'Baken Signaal',icon:'📡',cost:1e8,desc:'Bakens x2',click:100,building:'beacon',mult:2,bought:false},
+{id:'b7',name:'Tempelzegen',icon:'⛪',cost:1.5e9,desc:'Tempels x2',click:250,building:'temple',mult:2,bought:false},
+{id:'b8',name:'Torenspits',icon:'🗼',cost:2.5e10,desc:'Torens x2',click:500,building:'tower',mult:2,bought:false},
+{id:'b9',name:'Portaal Poort',icon:'🌀',cost:5e11,desc:'Portalen x2',click:1e3,building:'portal',mult:2,bought:false},
+{id:'b10',name:'Rijk Kroon',icon:'🌌',cost:1e13,desc:'Rijken x2',click:2e3,building:'realm',mult:2,bought:false},
+// CPS
+{id:'s1',name:'Aura Stroom',icon:'🌊',cost:5e3,desc:'+15/s +3 klik',click:3,cps:15,bought:false},
+{id:'s2',name:'Aura Vloed',icon:'🌊',cost:8e4,desc:'+80/s +10 klik',click:10,cps:80,bought:false},
+{id:'s3',name:'Aura Storm',icon:'🌪️',cost:1.2e6,desc:'+400/s +50 klik',click:50,cps:400,bought:false},
+{id:'s4',name:'Aura Nova',icon:'💥',cost:2e7,desc:'+2K/s +200 klik',click:200,cps:2e3,bought:false},
+{id:'s5',name:'Aura Plasma',icon:'⚛️',cost:4e8,desc:'+10K/s +1K klik',click:1e3,cps:1e4,bought:false},
+{id:'s6',name:'Quantum Aura',icon:'🧿',cost:8e9,desc:'+50K/s +5K klik',click:5e3,cps:5e4,bought:false},
+{id:'s7',name:'Duistere Aura',icon:'🌑',cost:2e11,desc:'+250K/s +20K klik',click:2e4,cps:2.5e5,bought:false},
+{id:'s8',name:'Oerknal Aura',icon:'💥',cost:5e12,desc:'+1M/s +100K klik',click:1e5,cps:1e6,bought:false},
+{id:'s9',name:'Galaxie Aura',icon:'🌌',cost:1.5e14,desc:'+5M/s +500K klik',click:5e5,cps:5e6,bought:false},
+{id:'s10',name:'Universum Aura',icon:'🪐',cost:5e15,desc:'+25M/s +2M klik',click:2e6,cps:2.5e7,bought:false},
+// Special
+{id:'x1',name:'Dubbele Klik',icon:'🖱️',cost:5e5,desc:'Klikkracht x2',clickMult:2,bought:false},
+{id:'x2',name:'Triple Klik',icon:'🖱️',cost:5e8,desc:'Klikkracht x3',clickMult:3,bought:false},
+{id:'x3',name:'Aura Echo',icon:'🔊',cost:2e7,desc:'+10% van je cps bij klik',special:'echo',bought:false},
+{id:'x4',name:'Mega Echo',icon:'🔊',cost:2e11,desc:'+25% van je cps bij klik',special:'echo2',bought:false},
+{id:'x5',name:'Snelheid',icon:'⚡',cost:5e6,desc:'Auto-productie +25%',globalCpsMult:1.25,bought:false},
+{id:'x6',name:'Hyper Snelheid',icon:'⚡',cost:5e10,desc:'Auto-productie +50%',globalCpsMult:1.5,bought:false},
+];
+
+const prestigeShop=[
+{id:'p1',name:'Startbonus',icon:'🎁',cost:1,desc:'Begin met 1.000 aura',effect:'startAura',value:1000,bought:false},
+{id:'p2',name:'Betere Start',icon:'🎁',cost:3,desc:'Begin met 100.000 aura',effect:'startAura',value:100000,bought:false},
+{id:'p3',name:'Klik Starter',icon:'👆',cost:2,desc:'Permanent +50 basisklik',effect:'baseClick',value:50,bought:false},
+{id:'p4',name:'Klik Pro',icon:'👆',cost:5,desc:'Permanent +250 basisklik',effect:'baseClick',value:250,bought:false},
+{id:'p5',name:'Klik Master',icon:'👆',cost:12,desc:'Permanent +1.000 basisklik',effect:'baseClick',value:1000,bought:false},
+{id:'p6',name:'Aps Starter',icon:'⏱️',cost:2,desc:'Permanent +25/sec',effect:'baseCps',value:25,bought:false},
+{id:'p7',name:'Aps Pro',icon:'⏱️',cost:6,desc:'Permanent +150/sec',effect:'baseCps',value:150,bought:false},
+{id:'p8',name:'Aps Master',icon:'⏱️',cost:15,desc:'Permanent +500/sec',effect:'baseCps',value:500,bought:false},
+{id:'p9',name:'Goedkoop',icon:'💰',cost:4,desc:'Gebouwen 15% goedkoper',effect:'costMult',value:0.85,bought:false},
+{id:'p10',name:'Koopjes',icon:'💰',cost:8,desc:'Gebouwen 25% goedkoper',effect:'costMult',value:0.75,bought:false},
+{id:'p11',name:'Super Koopjes',icon:'💰',cost:18,desc:'Gebouwen 40% goedkoper',effect:'costMult',value:0.6,bought:false},
+{id:'p12',name:'Gouden Kans',icon:'🥇',cost:3,desc:'Gouden aura vaker',effect:'goldenFreq',value:0.65,bought:false},
+{id:'p13',name:'Sterke Gouden',icon:'🥇',cost:5,desc:'Gouden aura 4x meer',effect:'goldenPower',value:4,bought:false},
+{id:'p14',name:'Gouden God',icon:'🥇',cost:14,desc:'Gouden aura 8x meer',effect:'goldenPower',value:8,bought:false},
+{id:'p15',name:'Rebirth Boost',icon:'🔄',cost:10,desc:'+2 prestige per rebirth',effect:'extraPrestige',value:2,bought:false},
+{id:'p16',name:'Mega Rebirth',icon:'🔄',cost:25,desc:'+5 prestige per rebirth',effect:'extraPrestige',value:5,bought:false},
+];
+const secretShop=[
+{id:'sec1',name:'Verboden Klik',icon:'☠️',cost:50,desc:'Permanent +1000 basisklik',effect:'baseClick',value:1000,bought:false},
+{id:'sec2',name:'Schaduw Aura',icon:'🌑',cost:75,desc:'Permanent +500/sec',effect:'baseCps',value:500,bought:false},
+{id:'sec3',name:'Tijdverdraaiing',icon:'⏳',cost:100,desc:'Gebouwen 30% goedkoper',effect:'costMult',value:0.7,bought:false},
+{id:'sec4',name:'Dubbele Prestige',icon:'♻️',cost:120,desc:'+5 prestige per rebirth',effect:'extraPrestige',value:5,bought:false},
+{id:'sec5',name:'Gouden Storm',icon:'🌩️',cost:80,desc:'Gouden aura 5x sterker',effect:'goldenPower',value:5,bought:false},
+{id:'sec6',name:'Echo Meester',icon:'🔊',cost:150,desc:'+50% cps bij elke klik',effect:'secretEcho',value:0.5,bought:false},
+{id:'sec7',name:'Multiplier Zaad',icon:'🌱',cost:200,desc:'Start volgende runs met +1 rebirth level',effect:'bonusLevel',value:1,bought:false},
+{id:'sec8',name:'Absolute Start',icon:'👑',cost:250,desc:'Begin met 1 miljoen aura',effect:'startAura',value:1e6,bought:false},
+];
+
+
+let permBaseClick=0,permBaseCps=0,costMult=1,goldenFreqMult=1,goldenPowerMult=1,extraPrestige=0,startAura=0,bonusRebirthLevel=0;
+let clickMult=1,globalCpsMult=1,echoPercent=0;
+const buildingMult={};buildings.forEach(b=>buildingMult[b.id]=1);
+
+function getClickPower(){return Math.floor((baseClickPower+upgradeClickBonus+permBaseClick)*getMult()*clickMult*eventMult)}
+function getBuildingCost(b){return Math.floor(b.baseCost*Math.pow(1.15,b.owned)*costMult)}
+function getBuildingCps(b){return b.baseCps*b.owned*buildingMult[b.id]*getMult()*globalCpsMult}
+function recalcCps(){const bc=buildings.reduce((s,b)=>s+getBuildingCps(b),0);cps=(bc+(upgradeCpsBonus+permBaseCps)*getMult())*globalCpsMult}
+
+function clickAura(e){
+  let power=getClickPower();
+  if(echoPercent>0) power+=Math.floor(cps*echoPercent);
+  aura+=power;totalEarned+=power;totalClicks++;
+  showFloat(e,'+'+format(power));
+  updateUI();saveLeaderboard();
+}
+function showFloat(e,text){
+  const el=document.createElement('div');el.className='float-num';el.textContent=text;
+  const btn=document.getElementById('auraBtn');const rect=btn.getBoundingClientRect();
+  el.style.left=(rect.left+rect.width/2+(Math.random()-.5)*50)+'px';el.style.top=(rect.top+20)+'px';
+  document.body.appendChild(el);setTimeout(()=>el.remove(),800);
+}
+function buyBuilding(id){const b=buildings.find(x=>x.id===id);const cost=getBuildingCost(b);if(aura>=cost){aura-=cost;b.owned++;recalcCps();updateUI();saveLeaderboard()}}
+function buyUpgrade(id){
+  const u=upgrades.find(x=>x.id===id);if(u.bought||aura<u.cost)return;
+  aura-=u.cost;u.bought=true;
+  if(u.click)upgradeClickBonus+=u.click;
+  if(u.cps)upgradeCpsBonus+=u.cps;
+  if(u.building&&u.mult)buildingMult[u.building]*=u.mult;
+  if(u.clickMult)clickMult*=u.clickMult;
+  if(u.globalCpsMult)globalCpsMult*=u.globalCpsMult;
+  if(u.special==='echo')echoPercent=0.10;
+  if(u.special==='echo2')echoPercent=0.25;
+  recalcCps();updateUI();saveLeaderboard();
+}
+function buyPrestige(id){
+  const p=prestigeShop.find(x=>x.id===id);if(p.bought||prestigePoints<p.cost)return;
+  prestigePoints-=p.cost;p.bought=true;
+  if(p.effect==='startAura')startAura=Math.max(startAura,p.value);
+  if(p.effect==='baseClick')permBaseClick+=p.value;
+  if(p.effect==='baseCps')permBaseCps+=p.value;
+  if(p.effect==='costMult')costMult*=p.value;
+  if(p.effect==='goldenFreq')goldenFreqMult*=p.value;
+  if(p.effect==='goldenPower')goldenPowerMult*=p.value;
+  if(p.effect==='extraPrestige')extraPrestige+=p.value;
+  recalcCps();updateUI();
+}
+function buySecret(id){
+  const p=secretShop.find(x=>x.id===id);if(p.bought||prestigePoints<p.cost)return;
+  prestigePoints-=p.cost;p.bought=true;
+  if(p.effect==='startAura')startAura=Math.max(startAura,p.value);
+  if(p.effect==='baseClick')permBaseClick+=p.value;
+  if(p.effect==='baseCps')permBaseCps+=p.value;
+  if(p.effect==='costMult')costMult*=p.value;
+  if(p.effect==='goldenPower')goldenPowerMult*=p.value;
+  if(p.effect==='extraPrestige')extraPrestige+=p.value;
+  if(p.effect==='secretEcho')echoPercent=Math.max(echoPercent,p.value);
+  if(p.effect==='bonusLevel')bonusRebirthLevel+=p.value;
+  recalcCps();updateUI();
+}
+function maxStackLevels(){let levels=0,remaining=aura,lvl=rebirthLevel;while(true){const c=getRebirthCost(lvl);if(remaining<c)break;remaining-=c;levels++;lvl++;if(levels>100)break}return levels}
+function doRebirth(){
+  const cost=getRebirthCost(rebirthLevel);if(aura<cost)return;
+  const canStack=rebirthLevel>=3&&document.getElementById('stackCheck').checked;
+  let levels=canStack?Math.max(1,maxStackLevels()):1;
+  let points=0;
+  for(let i=0;i<levels;i++){
+    // sterren: 1 basis, +1 per 5 totale rebirths (bij 5→2, 10→3, 15→4...)
+    const starTier = 1 + Math.floor(totalRebirths / 5);
+    points += starTier + extraPrestige;
+    aura -= getRebirthCost(rebirthLevel);
+    rebirthLevel++;
+    totalRebirths++;
+  }
+  prestigePoints+=points;
+  aura=startAura;totalEarned=startAura;
+  buildings.forEach(b=>b.owned=0);upgrades.forEach(u=>u.bought=false);
+  buildings.forEach(b=>buildingMult[b.id]=1);
+  upgradeClickBonus=0;upgradeCpsBonus=0;baseClickPower=1;clickMult=1;globalCpsMult=1;echoPercent=0;
+  recalcCps();updateUI();saveLeaderboard();
+  toast('🔄 Rebirth x'+levels+' · Multiplier x'+format(getMult())+' · +'+points+' prestige');
+}
+
+// Leaderboard (localStorage)
+function saveLeaderboard(){
+  if(!playerName)return;
+  let board=JSON.parse(localStorage.getItem('aura_leaderboard')||'[]');
+  const idx=board.findIndex(x=>x.name===playerName);
+  const entry={name:playerName,score:Math.floor(totalEarned),rebirths:totalRebirths,mult:getMult(),updated:Date.now()};
+  if(idx>=0){if(entry.score>board[idx].score)board[idx]=entry}else board.push(entry);
+  board.sort((a,b)=>b.score-a.score);board=board.slice(0,50);
+  localStorage.setItem('aura_leaderboard',JSON.stringify(board));
+}
+function renderLeaderboard(){
+  const board=JSON.parse(localStorage.getItem('aura_leaderboard')||'[]');
+  const list=document.getElementById('lbList');
+  if(!board.length){list.innerHTML='<p style="text-align:center;color:#9b8ec0">Nog geen scores. Speel en je naam verschijnt hier!</p>';return}
+  list.innerHTML=board.map((e,i)=>'<div class="lb-row'+(e.name===playerName?' lb-you':'')+'">'+
+    '<div class="lb-rank">#'+(i+1)+'</div>'+
+    '<div class="lb-name">'+(e.name===playerName?'👤 ':'')+e.name+'</div>'+
+    '<div class="lb-score">'+format(e.score)+' · x'+e.mult+'</div></div>').join('');
+}
+
+// Name
+function openNameModal(){document.getElementById('nameModal').classList.add('open');document.getElementById('nameInput').value=playerName;document.getElementById('nameInput').focus()}
+function saveName(){
+  const n=document.getElementById('nameInput').value.trim().slice(0,16);
+  if(!n)return;
+  playerName=n;localStorage.setItem('aura_name',n);
+  document.getElementById('nameModal').classList.remove('open');
+  document.getElementById('playerNameDisplay').textContent=n;
+  saveLeaderboard();updateUI();
+}
+if(!playerName)setTimeout(openNameModal,300);
+else document.getElementById('playerNameDisplay').textContent=playerName;
+
+// Views
+function showView(name){
+  ['mainView','shopView','leaderboardView'].forEach(id=>document.getElementById(id).classList.remove('active'));
+  if(name==='main')document.getElementById('mainView').classList.add('active');
+  if(name==='shop')document.getElementById('shopView').classList.add('active');
+  if(name==='leaderboard'){document.getElementById('leaderboardView').classList.add('active');renderLeaderboard()}
+  updateUI();
+}
+function showTab(name){
+  document.querySelectorAll('.shop-tab').forEach(t=>t.classList.remove('active'));
+  const tabMap={buildings:0,upgrades:1,prestige:2,auto:3,secret:4};
+  const tabs=document.querySelectorAll('.shop-tab');
+  if(tabs[tabMap[name]]) tabs[tabMap[name]].classList.add('active');
+  document.querySelectorAll('.shop-content').forEach(c=>c.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+}
+
+// Admin
+const ADMIN_PASSWORD='';let adminUnlocked=false;
+function toggleAdmin(){
+  const panel=document.getElementById('adminPanel');
+  if(panel.classList.contains('open')){panel.classList.remove('open');return}
+  if(adminUnlocked){panel.classList.add('open');return}
+  const input=prompt('Admin wachtwoord:');if(input===null)return;
+  if(input===ADMIN_PASSWORD){adminUnlocked=true;panel.classList.add('open')}else alert('Verkeerd wachtwoord!');
+}
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')return;if(e.key==='p'||e.key==='P')toggleAdmin()});
+function adminAddAura(){const amount=Number(document.getElementById('adminAura').value);if(!isFinite(amount))return;aura+=amount;totalEarned+=amount;updateUI();saveLeaderboard()}
+function adminSetRebirth(){rebirthLevel=Math.max(0,Number(document.getElementById('adminRebirth').value)||0);recalcCps();updateUI()}
+function adminMaxClick(){upgradeClickBonus=1e15;updateUI()}
+function adminUnlockAll(){upgrades.forEach(u=>{if(!u.bought){u.bought=true;if(u.click)upgradeClickBonus+=u.click;if(u.cps)upgradeCpsBonus+=u.cps;if(u.building&&u.mult)buildingMult[u.building]*=u.mult;if(u.clickMult)clickMult*=u.clickMult;if(u.globalCpsMult)globalCpsMult*=u.globalCpsMult;if(u.special==='echo')echoPercent=0.10;if(u.special==='echo2')echoPercent=0.25}});recalcCps();updateUI()}
+function toggleAutoClick(){
+  // Admin auto-clicker: extreem snel (elke 1ms, of max level)
+  if(autoClicker && autoClickerLevel>=99){
+    autoClickerLevel=0;
+    applyAutoClicker();
+  } else {
+    autoClickerLevel=99; // admin level
+    if(autoInterval) clearInterval(autoInterval);
+    autoClicker=true;
+    // 1ms = 1000 klikken/sec
+    autoInterval=setInterval(()=>clickAura({clientX:0,clientY:0}),1);
+    const st=document.getElementById('autoStatus');
+    if(st){st.style.display='block';st.textContent='🤖 ADMIN Auto-Clicker (1ms)';}
+  }
+  updateUI();
+}
+function adminGodMode(){upgradeClickBonus+=1e9;upgradeCpsBonus+=1e10;rebirthLevel+=10;prestigePoints+=50;recalcCps();updateUI();saveLeaderboard()}
+function adminReset(){if(!confirm('Alles resetten?'))return;aura=0;totalEarned=0;totalClicks=0;baseClickPower=1;upgradeClickBonus=0;upgradeCpsBonus=0;rebirthLevel=0;prestigePoints=0;totalRebirths=0;permBaseClick=0;permBaseCps=0;costMult=1;goldenFreqMult=1;goldenPowerMult=1;extraPrestige=0;startAura=0;clickMult=1;globalCpsMult=1;echoPercent=0;buildings.forEach(b=>b.owned=0);upgrades.forEach(u=>u.bought=false);prestigeShop.forEach(p=>p.bought=false);secretShop.forEach(p=>p.bought=false);bonusRebirthLevel=0;buildings.forEach(b=>buildingMult[b.id]=1);autoClickerLevel=0;applyAutoClicker();recalcCps();updateUI()}
+
+function updateNumbers(){
+  const power=getClickPower(),mult=getMult();
+  document.getElementById('auraCount').textContent=format(aura)+' aura';
+  document.getElementById('apsDisplay').textContent='per seconde: '+format(cps);
+  document.getElementById('multDisplay').textContent='Multiplier: x'+format(mult);
+  document.getElementById('clickPower').textContent='Kracht per klik: '+format(power)+(echoPercent?(' +'+(echoPercent*100)+'% cps'):'');
+  document.getElementById('totalClicks').textContent=format(totalClicks);
+  document.getElementById('totalEarned').textContent=format(totalEarned);
+  document.getElementById('totalBuildings').textContent=buildings.reduce((s,b)=>s+b.owned,0);
+  document.getElementById('totalRebirths').textContent=totalRebirths;
+  document.getElementById('nextMult').textContent='x'+format(getNextMult());
+  const sp=document.getElementById('prestigePoints'); if(sp) sp.textContent='⭐ Prestige punten: '+prestigePoints;
+  const sa=document.getElementById('shopAura'); if(sa) sa.textContent=format(aura)+' aura';
+  const cost=getRebirthCost(rebirthLevel),canRebirth=aura>=cost;
+  document.getElementById('rebirthBtn').disabled=!canRebirth;
+  const stackLevels=maxStackLevels();
+  document.getElementById('rebirthInfo').textContent=canRebirth?(rebirthLevel>=3&&document.getElementById('stackCheck').checked&&stackLevels>1?'Stack: +'+stackLevels+' levels → x'+format(previewStackMult(stackLevels)):'Reset voor multiplier x'+format(getNextMult())+'!'):'Nodig: '+format(cost)+' aura';
+  document.getElementById('stackOption').classList.toggle('visible',rebirthLevel>=3);
+  // update affordability classes without full rebuild
+  document.querySelectorAll('#buildings .item[data-id]').forEach(el=>{
+    const b=buildings.find(x=>x.id===el.dataset.id); if(!b) return;
+    const c=getBuildingCost(b);
+    el.classList.toggle('disabled', aura<c);
+    const costEl=el.querySelector('.item-cost'); if(costEl) costEl.textContent='✨ '+format(c);
+    const desc=el.querySelector('.item-desc'); if(desc) desc.textContent=format(getBuildingCps(b))+' / sec';
+    const name=el.querySelector('.item-name'); if(name) name.textContent=b.name+' ('+b.owned+')';
+  });
+  document.querySelectorAll('#upgrades .item[data-id]').forEach(el=>{
+    const u=upgrades.find(x=>x.id===el.dataset.id); if(!u||u.bought) return;
+    el.classList.toggle('disabled', aura<u.cost);
+  });
+  document.querySelectorAll('#prestigeShop .item[data-id]').forEach(el=>{
+    const p=prestigeShop.find(x=>x.id===el.dataset.id); if(!p||p.bought) return;
+    el.classList.toggle('disabled', prestigePoints<p.cost);
+  });
+}
+
+function updateUI(){
+  updateNumbers();
+  // full shop render only when needed
+  document.getElementById('buildings').innerHTML=buildings.map(b=>{const c=getBuildingCost(b);return '<div class="item '+(aura>=c?'':'disabled')+'" data-id="'+b.id+'" onclick="buyBuilding(\''+b.id+'\')"><div class="item-icon">'+b.icon+'</div><div class="item-info"><div class="item-name">'+b.name+' ('+b.owned+')</div><div class="item-desc">'+format(getBuildingCps(b))+' / sec</div></div><div class="item-cost">✨ '+format(c)+'</div></div>'}).join('');
+  document.getElementById('upgrades').innerHTML=upgrades.map(u=>{if(u.bought)return '<div class="item bought" data-id="'+u.id+'"><div class="item-icon">'+u.icon+'</div><div class="item-info"><div class="item-name">'+u.name+' ✓</div><div class="item-desc">'+u.desc+'</div></div></div>';return '<div class="item '+(aura>=u.cost?'':'disabled')+'" data-id="'+u.id+'" onclick="buyUpgrade(\''+u.id+'\')"><div class="item-icon">'+u.icon+'</div><div class="item-info"><div class="item-name">'+u.name+'</div><div class="item-desc">'+u.desc+'</div></div><div class="item-cost">✨ '+format(u.cost)+'</div></div>'}).join('');
+  document.getElementById('prestigeShop').innerHTML=prestigeShop.map(p=>{if(p.bought)return '<div class="item bought" data-id="'+p.id+'"><div class="item-icon">'+p.icon+'</div><div class="item-info"><div class="item-name">'+p.name+' ✓</div><div class="item-desc">'+p.desc+'</div></div></div>';return '<div class="item '+(prestigePoints>=p.cost?'':'disabled')+'" data-id="'+p.id+'" onclick="buyPrestige(\''+p.id+'\')"><div class="item-icon">'+p.icon+'</div><div class="item-info"><div class="item-name">'+p.name+'</div><div class="item-desc">'+p.desc+'</div></div><div class="item-cost">⭐ '+p.cost+'</div></div>'}).join('');
+  // secret shop unlock
+  const secretBtn=document.getElementById('secretTabBtn');
+  if(secretBtn) secretBtn.style.display = (totalRebirths>=30||rebirthLevel>=30) ? 'inline-block' : 'none';
+  const secEl=document.getElementById('secretShop');
+  if(secEl){secEl.innerHTML=secretShop.map(p=>{if(p.bought)return '<div class="item bought" data-id="'+p.id+'"><div class="item-icon">'+p.icon+'</div><div class="item-info"><div class="item-name">'+p.name+' ✓</div><div class="item-desc">'+p.desc+'</div></div></div>';return '<div class="item '+(prestigePoints>=p.cost?'':'disabled')+'" data-id="'+p.id+'" onclick="buySecret(\''+p.id+'\')"><div class="item-icon">'+p.icon+'</div><div class="item-info"><div class="item-name">'+p.name+'</div><div class="item-desc">'+p.desc+'</div></div><div class="item-cost">⭐ '+p.cost+'</div></div>'}).join('');}
+  const autoEl=document.getElementById('autoShop');
+  if(autoEl){
+    autoEl.innerHTML=autoClickerShop.map(item=>{
+      const owned=autoClickerLevel>=item.level;
+      const canBuy=autoClickerLevel===item.level-1 && aura>=item.cost;
+      if(owned) return '<div class="item bought" data-id="'+item.id+'"><div class="item-icon">'+item.icon+'</div><div class="item-info"><div class="item-name">'+item.name+' ✓</div><div class="item-desc">'+item.desc+'</div></div></div>';
+      return '<div class="item '+(canBuy?'':'disabled')+'" data-id="'+item.id+'" onclick="buyAutoClicker(\''+item.id+'\')"><div class="item-icon">'+item.icon+'</div><div class="item-info"><div class="item-name">'+item.name+'</div><div class="item-desc">'+item.desc+(autoClickerLevel<item.level-1?' (koop vorige eerst)':'')+'</div></div><div class="item-cost">✨ '+format(item.cost)+'</div></div>';
+    }).join('');
+  }
+
+
+}
+
+setInterval(()=>{
+  if(cps>0){
+    const add=cps*eventMult/10;
+    aura+=add;totalEarned+=add;
+  }
+  // lichte update: alleen cijfers, geen hele shop hertekenen
+  updateNumbers();
+},100);
+function spawnGolden(){const delay=(25000+Math.random()*50000)*goldenFreqMult;setTimeout(()=>{const g=document.createElement('div');g.className='golden';g.textContent='💜';g.style.left=(8+Math.random()*70)+'vw';g.style.top=(8+Math.random()*55)+'vh';g.onclick=()=>{const bonus=Math.max(cps*20,getClickPower()*80,100)*goldenPowerMult;aura+=bonus;totalEarned+=bonus;showFloat({clientX:0,clientY:0},'+'+format(bonus)+'!');g.remove();updateUI();saveLeaderboard()};document.body.appendChild(g);setTimeout(()=>g.remove(),13000);spawnGolden()},delay)}
+updateUI();spawnGolden();saveLeaderboard();
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&e.target.tagName!=='INPUT'){e.preventDefault();clickAura({clientX:window.innerWidth/2,clientY:window.innerHeight/2})}});
+
+// ===== Uitbreidingen =====
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),5000)}
+// Snellere klik (geen volledige shop-render per klik)
+function clickAura(e){let p=getClickPower();if(echoPercent>0)p+=Math.floor(cps*echoPercent);aura+=p;totalEarned+=p;totalClicks++;const t=Date.now();if(t-lastFloat>70){lastFloat=t;showFloat(e,'+'+format(p))}updateNumbers();dirty=true}
+// Opslaan
+function saveGame(){try{localStorage.setItem('aura_save_v2',JSON.stringify({aura,totalEarned,totalClicks,upgradeClickBonus,upgradeCpsBonus,rebirthLevel,prestigePoints,totalRebirths,autoClickerLevel,permBaseClick,permBaseCps,costMult,goldenFreqMult,goldenPowerMult,extraPrestige,startAura,bonusRebirthLevel,clickMult,globalCpsMult,echoPercent,lifeBase,b:buildings.map(x=>x.owned),u:upgrades.filter(x=>x.bought).map(x=>x.id),p:prestigeShop.filter(x=>x.bought).map(x=>x.id),s:secretShop.filter(x=>x.bought).map(x=>x.id),bm:buildingMult,t:Date.now()}))}catch(e){}}
+function loadGame(){try{const d=JSON.parse(localStorage.getItem('aura_save_v2')||'null');if(!d)return;const n=(k,def)=>(typeof d[k]==='number'&&isFinite(d[k]))?d[k]:def;
+aura=n('aura',0);totalEarned=n('totalEarned',0);totalClicks=n('totalClicks',0);upgradeClickBonus=n('upgradeClickBonus',0);upgradeCpsBonus=n('upgradeCpsBonus',0);rebirthLevel=n('rebirthLevel',0);prestigePoints=n('prestigePoints',0);totalRebirths=n('totalRebirths',0);autoClickerLevel=n('autoClickerLevel',0);permBaseClick=n('permBaseClick',0);permBaseCps=n('permBaseCps',0);costMult=n('costMult',1);goldenFreqMult=n('goldenFreqMult',1);goldenPowerMult=n('goldenPowerMult',1);extraPrestige=n('extraPrestige',0);startAura=n('startAura',0);bonusRebirthLevel=n('bonusRebirthLevel',0);clickMult=n('clickMult',1);globalCpsMult=n('globalCpsMult',1);echoPercent=n('echoPercent',0);lifeBase=n('lifeBase',0);
+(d.b||[]).forEach((o,i)=>{if(buildings[i])buildings[i].owned=o});
+upgrades.forEach(x=>x.bought=(d.u||[]).includes(x.id));prestigeShop.forEach(x=>x.bought=(d.p||[]).includes(x.id));secretShop.forEach(x=>x.bought=(d.s||[]).includes(x.id));
+if(d.bm)for(const k in d.bm)if(k in buildingMult&&isFinite(d.bm[k]))buildingMult[k]=d.bm[k];
+recalcCps();const away=Math.min((Date.now()-(d.t||Date.now()))/1000,3600);
+if(away>60&&cps>0){const g=cps*away*0.5;aura+=g;totalEarned+=g;setTimeout(()=>toast('😴 Offline verdiend: '+format(g)+' aura'),600)}
+applyAutoClicker()}catch(e){}}
+window.addEventListener('beforeunload',saveGame);setInterval(saveGame,5000);
+const _rb=doRebirth;doRebirth=function(){const t=totalEarned,r=totalRebirths;_rb();if(totalRebirths>r)lifeBase+=t;saveGame()};
+const _rs=adminReset;adminReset=function(){_rs();if(totalRebirths===0&&totalEarned===0){lifeBase=0;saveGame()}};
+// Globaal leaderboard
+function saveLeaderboard(){dirty=true}
+function pushScore(force){if(!dbh||!myId||!playerName)return;const now=Date.now();if(!dirty&&!force&&now-lastPush<45000)return;lastPush=now;dirty=false;dbh.collection('players').doc(myId).set({name:playerName,score:Math.floor(lifeBase+totalEarned),rebirths:totalRebirths,mult:getMult(),seen:now}).catch(()=>{})}
+setInterval(()=>pushScore(false),10000);
+function renderLeaderboard(){
+  const list=document.getElementById('lbList'),note=document.getElementById('lbNote');list.textContent='';
+  const now=Date.now(),on=players.filter(p=>now-p.seen<90000).length;
+  if(note)note.textContent=dbh?('🌍 Globaal · '+on+' online · '+players.length+' spelers · gesorteerd op totale aura'):'Offline modus: je score wordt alleen globaal opgeslagen in de gepubliceerde versie';
+  const ao=document.getElementById('adminOnline');if(ao)ao.textContent='🟢 '+on+' online · '+players.length+' spelers totaal';
+  if(!players.length){const p=document.createElement('p');p.style.cssText='text-align:center;color:#9b8ec0';p.textContent='Nog geen scores. Speel en je naam verschijnt hier!';list.appendChild(p);return}
+  players.forEach((e,i)=>{const r=document.createElement('div');r.className='lb-row'+(e.id===myId?' lb-you':'');
+    const mk=(c,t)=>{const d=document.createElement('div');d.className=c;d.textContent=t;return d};
+    r.appendChild(mk('lb-rank',(i===0?'🥇':i===1?'🥈':i===2?'🥉':'#'+(i+1))));
+    const nm=mk('lb-name',(e.id===myId?'👤 ':'')+e.name);const dot=document.createElement('span');dot.className='lb-dot'+(now-e.seen<90000?' on':'');nm.prepend(dot);r.appendChild(nm);
+    r.appendChild(mk('lb-score',format(e.score)+' · x'+format(e.mult)));list.appendChild(r)});
+}
+function fillTargets(){const sel=document.getElementById('evTarget');if(!sel)return;const cur=sel.value;sel.textContent='';const o=document.createElement('option');o.value='all';o.textContent='👥 Alle spelers';sel.appendChild(o);
+  players.forEach(p=>{const x=document.createElement('option');x.value=p.id;x.textContent=p.name+' ('+format(p.score)+')';sel.appendChild(x)});if([...sel.options].some(x=>x.value===cur))sel.value=cur}
+// Admin
+async function toggleAdmin(){
+  const panel=document.getElementById('adminPanel');if(panel.classList.contains('open')){panel.classList.remove('open');return}
+  if(!adminUnlocked&&!isOwner){const i=prompt('Admin wachtwoord:');if(i===null)return;if(i!==ADMIN_PASSWORD){alert('Verkeerd wachtwoord!');return}adminUnlocked=true}
+  document.getElementById('adminGlobal').style.display=(isOwner&&dbh)?'block':'none';const ln=document.getElementById('adminLocalNote');ln.style.display=(isOwner&&dbh)?'none':'block';ln.textContent=!dbh?'⚠️ Geen database-verbinding: open de gepubliceerde claude.ai-link terwijl je ingelogd bent. Alleen eigen cheats werken nu.':'⚠️ Je bent geen eigenaar van deze pagina, dus globale acties zijn uit.';panel.classList.add('open')}
+const HELP=[['🎁 Geef aura','gift'],['🚀 Boost','boost'],['💜 Gouden regen','golden'],['⭐ Prestige +','prestige'],['📣 Bericht','msg']];
+const TROLL=[['🐌 Slow','slow'],['🙃 Op zijn kop','fx','flip'],['🪞 Spiegel','fx','mirror'],['🏃 Knop rent weg','fx','run'],['🔍 Mini knop','fx','tiny'],['🐘 Reuzeknop','fx','giant'],['🌫️ Wazig','fx','blur'],['🌈 Kleurchaos','fx','spin'],['🫨 Schudden','fx','shake']];
+function mkBtns(id,arr){const c=document.getElementById(id);arr.forEach(a=>{const b=document.createElement('button');b.textContent=a[0];b.onclick=()=>sendEvent(a[1],a[2]);c.appendChild(b)})}
+mkBtns('evHelp',HELP);mkBtns('evTroll',TROLL);
+function sendEvent(type,fx){if(!dbh||!isOwner)return;const v=id=>document.getElementById(id).value;
+  const dur=Math.min(Math.max(Number(v('evDur'))||60,5),3600),amount=Math.max(Number(v('evAmt'))||0,0);let mult=Math.min(Math.max(Number(v('evMult'))||10,1),1e6);if(type==='slow')mult=1/Math.min(mult,1000);
+  const ts=Date.now();dbh.collection('events').doc('e'+ts+Math.random().toString(36).slice(2,6)).set({type,fx:fx||'',target:v('evTarget')||'all',ts,dur,amount,mult,text:v('evText').slice(0,120)}).then(()=>toast('✅ Verstuurd: '+type+(fx?' '+fx:''))).catch(()=>toast('❌ Mislukt (ben je eigenaar?)'))}
+function adminKick(){const id=document.getElementById('evTarget').value;if(id==='all'||!dbh)return;if(confirm('Deze speler van het leaderboard halen?'))dbh.collection('players').doc(id).delete().catch(()=>{})}
+function adminWipe(){if(!dbh||!confirm('Hele leaderboard wissen?'))return;players.forEach(p=>dbh.collection('players').doc(p.id).delete().catch(()=>{}))}
+// Events ontvangen
+function dropGolden(){const g=document.createElement('div');g.className='golden';g.textContent='💜';g.style.left=(8+Math.random()*70)+'vw';g.style.top=(8+Math.random()*55)+'vh';g.onclick=()=>{const bonus=Math.max(cps*20,getClickPower()*80,100)*goldenPowerMult;aura+=bonus;totalEarned+=bonus;showFloat({},'+'+format(bonus)+'!');g.remove();updateUI()};document.body.appendChild(g);setTimeout(()=>g.remove(),13000)}
+function handleEvents(snap){
+  const now=Date.now();let seen=[];try{seen=JSON.parse(localStorage.getItem('aura_seen')||'[]')}catch(e){}
+  const docs=snap.docs.map(x=>Object.assign({id:x.id},x.data())).sort((a,b)=>a.ts-b.ts);
+  docs.forEach(d=>{if(!(d.target==='all'||!d.target||d.target===myId))return;
+    if(d.type==='clear'){if(d.ts>clearTs){clearTs=d.ts;fxActive={}}return}
+    if(d.ts<=clearTs)return;
+    if(d.type==='boost'||d.type==='slow'||d.type==='fx'){if(d.ts+d.dur*1000>now&&!fxActive[d.id]){fxActive[d.id]=d;if(!seen.includes(d.id)&&now-d.ts<20000){seen.push(d.id);toast(d.type==='boost'?'🚀 Boost x'+format(d.mult)+' voor '+d.dur+'s!':d.type==='slow'?'🐌 Je bent vertraagd voor '+d.dur+'s...':'😈 Admin-troll voor '+d.dur+'s!')}}return}
+    if(seen.includes(d.id)||now-d.ts>600000)return;seen.push(d.id);
+    if(d.type==='gift'){aura+=d.amount;totalEarned+=d.amount;toast('🎁 Admin geeft je '+format(d.amount)+' aura!')}
+    if(d.type==='prestige'){prestigePoints+=Math.floor(d.amount);toast('⭐ +'+Math.floor(d.amount)+' prestige punten!')}
+    if(d.type==='golden'){const c=Math.min(Math.max(Math.floor(d.amount),1),20);for(let i=0;i<c;i++)setTimeout(dropGolden,i*300);toast('💜 Gouden regen!')}
+    if(d.type==='msg')toast('📣 '+d.text)});
+  try{localStorage.setItem('aura_seen',JSON.stringify(seen.slice(-60)))}catch(e){}
+  updateUI()}
+function applyFx(){const now=Date.now();let m=1;const cls=[];
+  for(const k in fxActive){const d=fxActive[k];if(d.ts+d.dur*1000<=now){delete fxActive[k];continue}if(d.type==='boost'||d.type==='slow')m*=d.mult;else cls.push('fx-'+d.fx)}
+  eventMult=m;document.documentElement.className=cls.join(' ')}
+setInterval(applyFx,500);
+document.getElementById('auraBtn').addEventListener('mouseenter',()=>{if(document.documentElement.classList.contains('fx-run'))document.getElementById('auraBtn').style.translate=((Math.random()-.5)*Math.min(innerWidth,500))+'px '+((Math.random()-.5)*300)+'px'});
+async function initCloud(){try{if(typeof claude==='undefined')return;const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]);if(!db||!user)return;
+  myId=await user.id();isOwner=await user.canEdit();dbh=db;
+  db.collection('events').orderBy('ts','desc').limit(20).onSnapshot(handleEvents,()=>{});
+  db.collection('players').orderBy('score','desc').limit(100).onSnapshot(s=>{players=s.docs.map(x=>Object.assign({id:x.id},x.data()));renderLeaderboard();fillTargets()},()=>{});
+  pushScore(true);startBans()}catch(e){}}
+// Skins (nieuwe skin elke 3 uur, voor iedereen tegelijk)
+const SKIN_MS=3*3600*1000;
+const SKINS=[['Aura Paars','✨',0],['Oceaan','🌊',-60],['Smaragd','🍀',-130],['Zonsondergang','🌅',110],['Roze Droom','🌸',65],['Goud','👑',160],['Bloedmaan','🌑',95],['IJsrijk','❄️',-85]];
+function applySkinOld(){const n=SKINS.length,i=(((Math.floor(Date.now()/SKIN_MS)+skinOff)%n)+n)%n;
+  if(i!==curSkin){const first=curSkin<0;curSkin=i;document.documentElement.style.filter='hue-rotate('+SKINS[i][2]+'deg)';document.getElementById('auraBtn').textContent=SKINS[i][1];if(!first)toast('🎨 Nieuwe skin: '+SKINS[i][0]+'!')}
+  const left=SKIN_MS-(Date.now()%SKIN_MS),h=Math.floor(left/3600000),m=Math.floor(left%3600000/60000);
+  document.getElementById('skinInfo').textContent='🎨 Skin: '+SKINS[i][0]+' · nieuwe skin over '+h+'u '+m+'m'}
+setInterval(applySkin,30000);
+// Echte aura-skins: [naam, knop-icoon, a1, a2, a3, bg1, bg2, bg3, deeltje, richting(-1 op, 1 neer)]
+const SKold=[
+['Mystieke Aura','✨','#e0b0ff','#9b40e0','#5a1890','#0a0a1a','#1a1030','#0d1525','✨',-1],
+['Inferno Aura','🔥','#ffd27a','#ff5a1f','#8a1200','#1a0500','#2e0b05','#150303','🔥',-1],
+['Vorst Aura','❄️','#d8f6ff','#4cc9f0','#1b5e9e','#04121f','#0a2236','#06182a','❄️',1],
+['Natuur Aura','🍃','#d4ffb0','#4cd964','#146b2f','#031208','#0a2a14','#04180c','🍃',1],
+['Sakura Aura','🌸','#ffe0f0','#ff7eb6','#a8286a','#1a0612','#2e0d22','#1a0818','🌸',1],
+['Bliksem Aura','⚡','#fff7a8','#ffd400','#8a6a00','#0d0d05','#1f1c05','#111004','⚡',1],
+['Leegte Aura','🌑','#c0c0ff','#5a4ad0','#14003a','#000000','#0a0714','#02020a','✦',-1],
+['Gouden Aura','👑','#fff0b0','#ffc030','#9a5a00','#150e02','#2a1c05','#170f03','⭐',-1]];
+var parts=[];const cv=document.getElementById('fxCanvas'),cx=cv.getContext('2d');
+function rsz(){cv.width=innerWidth;cv.height=innerHeight}rsz();addEventListener('resize',rsz);
+for(let i=0;i<30;i++)parts.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,s:12+Math.random()*16,v:.4+Math.random()*1.1,ph:Math.random()*6});
+function loop(){cx.clearRect(0,0,cv.width,cv.height);const k=SKold[0];cx.globalAlpha=.5;
+  parts.forEach(p=>{p.y+=p.v*k[9];p.ph+=.02;p.x+=Math.sin(p.ph)*.6;if(p.y<-30)p.y=cv.height+20;if(p.y>cv.height+30)p.y=-20;cx.font=p.s+'px serif';cx.fillText(k[8],p.x,p.y)});requestAnimationFrame(loop)}
+loop();
+function applySkinV2(){const n=SK.length,i=(((Math.floor(Date.now()/SKIN_MS)+skinOff)%n)+n)%n,r=document.documentElement.style;
+  if(i!==curSkin){const f=curSkin<0,k=SK[i];curSkin=i;['a1','a2','a3','bg1','bg2','bg3'].forEach((c,j)=>r.setProperty('--'+c,k[2+j]));r.filter='none';document.getElementById('auraBtn').textContent=k[1];if(!f)toast('🎨 Nieuwe aura-skin: '+k[0]+'!')}
+  r.setProperty('--pw',Math.min(1.8,1+Math.log10(Math.max(getMult(),1))/25));
+  const left=SKIN_MS-(Date.now()%SKIN_MS),h=Math.floor(left/3600000),m=Math.floor(left%3600000/60000);
+  document.getElementById('skinInfo').textContent='🎨 '+SK[i][0]+' · nieuwe skin over '+h+'u '+m+'m'}
+// Aura-skins rond een mediterend figuur (kleuren van boven naar onder)
+const AURold=[
+['Chakra Aura',['#b030ff','#5a3cff','#1e90ff','#22dd66','#ffe000','#ff8c00','#ff2020']],
+['Inferno Aura',['#fff2a0','#ffd040','#ff9020','#ff5a1f','#e02a10','#a01005','#600500']],
+['Vorst Aura',['#f0ffff','#c8f0ff','#8fe0ff','#4cc9f0','#2f9be0','#1b5e9e','#10346a']],
+['Natuur Aura',['#eaffc0','#c4f56a','#7be04a','#3dd96a','#1fb35a','#148040','#0a4a28']],
+['Sakura Aura',['#fff0f8','#ffd0e8','#ffa0cc','#ff7eb6','#e0509a','#a8286a','#601040']],
+['Gouden Aura',['#fffbe0','#fff0a0','#ffe060','#ffc030','#e09010','#a86000','#603400']],
+['Leegte Aura',['#ffffff','#d0d0ff','#9a8aff','#5a4ad0','#3a28a0','#20106a','#0a0030']],
+['Bliksem Aura',['#ffffff','#fff7a8','#ffee50','#ffd400','#40c8ff','#2080ff','#1030c0']]];
+(function(){
+  const stops=[0,1,2,3,4,5,6].map(i=>'<stop offset="'+(i/6)+'" id="s'+i+'"/>').join('');
+  const dots=[66,100,128,155,182,208,236].map((y,i)=>'<circle cx="150" cy="'+y+'" r="5" id="d'+i+'" filter="url(#gl)"><animate attributeName="opacity" values=".6;1;.6" dur="'+(2+i*.3)+'s" repeatCount="indefinite"/></circle>').join('');
+  const blob='M150 -10C250 20 290 140 285 230C280 300 220 330 150 330C80 330 20 300 15 230C10 140 50 20 150 -10Z';
+  document.getElementById('auraBtn').innerHTML='<svg viewBox="0 0 300 340" width="100%" height="100%" style="overflow:visible"><defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1">'+stops+'</linearGradient>'+
+  '<filter id="fl" x="-40%" y="-40%" width="180%" height="180%"><feTurbulence type="fractalNoise" baseFrequency="0.012 0.02" numOctaves="2" seed="3" result="n"><animate attributeName="baseFrequency" dur="9s" values="0.012 0.02;0.02 0.03;0.012 0.02" repeatCount="indefinite"/></feTurbulence><feDisplacementMap in="SourceGraphic" in2="n" scale="24"/><feGaussianBlur stdDeviation="9"/></filter>'+
+  '<filter id="bl" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="9"/></filter>'+
+  '<filter id="gl" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>'+
+  '<g style="transform-origin:150px 170px;transform:scale(calc(var(--pw)*.62))"><path d="'+blob+'" fill="url(#ag)" filter="url(#fl)"/><path d="'+blob+'" fill="url(#ag)" opacity=".85" filter="url(#bl)" transform="translate(150 170) scale(.8) translate(-150 -170)"/></g>'+
+  '<g fill="#06000c"><circle cx="150" cy="72" r="22"/><path d="M110 112Q150 98 190 112L198 205L102 205Z"/><path d="M110 112Q80 150 62 205L82 212Q98 170 118 140Z"/><path d="M190 112Q220 150 238 205L218 212Q202 170 182 140Z"/><circle cx="68" cy="208" r="10"/><circle cx="232" cy="208" r="10"/><path d="M38 247Q58 214 110 222L190 222Q242 214 262 247Q240 274 150 276Q60 274 38 247Z"/></g>'+dots+'<g id="fxg"></g></svg>';
+})();
+function applySkinV3(){const n=AUR.length,i=(((Math.floor(Date.now()/SKIN_MS)+skinOff)%n)+n)%n;
+  if(i!==curSkin){const f=curSkin<0;curSkin=i;AUR[i][1].forEach((c,j)=>{document.getElementById('s'+j).setAttribute('stop-color',c);document.getElementById('d'+j).setAttribute('fill',c)});if(!f)toast('🎨 Nieuwe aura-skin: '+AUR[i][0]+'!')}
+  document.documentElement.style.setProperty('--pw',Math.min(1.5,1+Math.log10(Math.max(getMult(),1))/30));
+  const left=SKIN_MS-(Date.now()%SKIN_MS),h=Math.floor(left/3600000),m=Math.floor(left%3600000/60000);
+  document.getElementById('skinInfo').textContent='🎨 '+AUR[i][0]+' · nieuwe skin over '+h+'u '+m+'m'}
+// ===== Skins ontgrendelen met totale aura =====
+const AUR=[
+['Chakra Aura','Gewoon',0,['#b030ff','#5a3cff','#1e90ff','#22dd66','#ffe000','#ff8c00','#ff2020']],
+['Natuur Aura','Gewoon',5e3,['#eaffc0','#c4f56a','#7be04a','#3dd96a','#1fb35a','#148040','#0a4a28']],
+['Vorst Aura','Zeldzaam',1e6,['#f0ffff','#c8f0ff','#8fe0ff','#4cc9f0','#2f9be0','#1b5e9e','#10346a']],
+['Sakura Aura','Zeldzaam',1e8,['#fff0f8','#ffd0e8','#ffa0cc','#ff7eb6','#e0509a','#a8286a','#601040']],
+['Inferno Aura','Episch',1e10,['#fff2a0','#ffd040','#ff9020','#ff5a1f','#e02a10','#a01005','#600500']],
+['Bliksem Aura','Episch',1e13,['#ffffff','#fff7a8','#ffee50','#ffd400','#40c8ff','#2080ff','#1030c0']],
+['Gouden Aura','Legendarisch',1e17,['#fffbe0','#fff0a0','#ffe060','#ffc030','#e09010','#a86000','#603400']],
+['Leegte Aura','Legendarisch',1e22,['#ffffff','#d0d0ff','#9a8aff','#5a4ad0','#3a28a0','#20106a','#0a0030']],
+['Kosmos Aura','Mythisch',1e28,['#ffffff','#b0f0ff','#6aa8ff','#a05aff','#ff5ad0','#ff8a5a','#ffd25a']],
+['Supernova Aura','Mythisch',1e36,['#ffffff','#fff2c0','#ffd060','#ff9a3c','#ff3c8a','#c020ff','#5a10ff']],
+['Prisma Aura','Goddelijk',1e45,['#ff3030','#ff9a00','#ffee00','#30ff60','#00d0ff','#4060ff','#c030ff']],
+['Oneindige Aura','Goddelijk',1e58,['#ffffff','#e0f8ff','#ffe0ff','#c0ffe0','#fff0c0','#c0d0ff','#ffffff']]];
+var eqSkin=-1;
+function lifeAura(){return lifeBase+totalEarned}
+function bestUnlocked(){let b=0;AUR.forEach((a,i)=>{if(lifeAura()>=a[2])b=i});return b}
+function updateSkinInfo(){const n=bestUnlocked(),nx=AUR[n+1];document.getElementById('skinInfo').textContent='🎨 '+AUR[eqSkin<0?0:eqSkin][0]+(nx?' · volgende skin bij '+format(nx[2])+' aura':' · alle skins ontgrendeld!')}
+function equipSkin(i,force){
+  if(!force&&lifeAura()<AUR[i][2])return;eqSkin=i;curSkin=i;if(!force)localStorage.setItem('aura_skin',i);const a=AUR[i],c=a[3];
+  c.forEach((col,j)=>{document.getElementById('s'+j).setAttribute('stop-color',col);document.getElementById('d'+j).setAttribute('fill',col)});
+  let f='';const orb=Math.floor(i/2)*2;
+  for(let k=0;k<orb;k++){const R=70+(k%3)*18,d=5+k*1.3,up=k%2;f+='<circle cx="150" cy="'+(170-R)+'" r="'+(2.5+(k%2))+'" fill="'+c[k%7]+'" filter="url(#gl)"><animateTransform attributeName="transform" type="rotate" from="'+(up?360:0)+' 150 170" to="'+(up?0:360)+' 150 170" dur="'+d+'s" repeatCount="indefinite"/></circle>'}
+  if(i>=4)f+='<ellipse cx="150" cy="38" rx="26" ry="7" fill="none" stroke="'+c[3]+'" stroke-width="3" filter="url(#gl)"/>';
+  if(i>=7)f+='<circle cx="150" cy="170" r="130" fill="none" stroke="'+c[1]+'" stroke-width="2" stroke-dasharray="6 10" opacity=".8"><animateTransform attributeName="transform" type="rotate" from="0 150 170" to="360 150 170" dur="30s" repeatCount="indefinite"/></circle>';
+  if(i>=10)f+='<circle cx="150" cy="170" r="150" fill="none" stroke="'+c[5]+'" stroke-width="2" stroke-dasharray="14 8" opacity=".8"><animateTransform attributeName="transform" type="rotate" from="360 150 170" to="0 150 170" dur="22s" repeatCount="indefinite"/></circle>';
+  document.getElementById('fxg').innerHTML=f;document.getElementById('auraBtn').classList.toggle('hue',i===11);updateSkinInfo()}
+function applySkin(){const b=bestUnlocked();let mx=localStorage.getItem('aura_skinmax');const sv=localStorage.getItem('aura_skin');
+  if(mx===null){localStorage.setItem('aura_skinmax',b);equipSkin(sv!==null&&+sv<=b?+sv:b)}
+  else{mx=+mx;if(b>mx){localStorage.setItem('aura_skinmax',b);equipSkin(b);toast('🎉 Nieuwe skin ontgrendeld: '+AUR[b][0]+' ('+AUR[b][1]+')!');if(document.getElementById('skinView').classList.contains('active'))renderSkins()}
+  else if(eqSkin<0)equipSkin(sv!==null&&+sv<=b?+sv:b)}
+  document.documentElement.style.setProperty('--pw',Math.min(1.2,1+Math.log10(Math.max(getMult(),1))/60));updateSkinInfo()}
+function adminSkin(){if(adminOK)equipSkin((eqSkin+1)%AUR.length,true)}
+function renderSkins(){const g=document.getElementById('skinGrid');g.textContent='';const L=lifeAura();
+  document.getElementById('skinNote').textContent='Ontgrendel skins door totale aura te verdienen · jouw totaal: '+format(L);
+  AUR.forEach((a,i)=>{const ok=L>=a[2],d=document.createElement('div');d.className='item'+(ok?'':' disabled')+(i===eqSkin?' lb-you':'');
+    const ic=document.createElement('div');ic.className='item-icon';ic.style.cssText='height:38px;border-radius:50%;background:linear-gradient(180deg,'+a[3].join(',')+');box-shadow:0 0 10px '+a[3][3];
+    const inf=document.createElement('div');inf.className='item-info';const nm=document.createElement('div');nm.className='item-name';nm.textContent=a[0]+' · '+a[1];
+    const ds=document.createElement('div');ds.className='item-desc';ds.textContent=i===eqSkin?'✅ Actief':ok?'Klik om te gebruiken':'🔒 Vanaf '+format(a[2])+' totale aura';
+    inf.append(nm,ds);d.append(ic,inf);if(ok)d.onclick=()=>{equipSkin(i);renderSkins()};g.appendChild(d)})}
+const _sv=showView;showView=function(n){document.getElementById('skinView').classList.remove('active');
+  if(n==='skins'){['mainView','shopView','leaderboardView'].forEach(id=>document.getElementById(id).classList.remove('active'));document.getElementById('skinView').classList.add('active');renderSkins();return}_sv(n)};
+// Admin alleen voor de eigenaar (geen wachtwoord meer)
+function toggleAdmin(){const p=document.getElementById('adminPanel');if(p.classList.contains('open')){p.classList.remove('open');return}
+  if(!isOwner||!dbh)return;document.getElementById('adminGlobal').style.display='block';document.getElementById('adminLocalNote').style.display='none';p.classList.add('open')}
+['adminAddAura','adminSetRebirth','adminMaxClick','adminUnlockAll','toggleAutoClick','adminGodMode','adminReset'].forEach(n=>{const f=window[n];window[n]=function(){if(adminOK)return f.apply(this,arguments)}});
+// ===== Admin met geheime code (ondertekende acties) =====
+var admKey=null,adminOK=false,banned={},pubKey=null;
+const ADM={"pub":{"kty":"EC","crv":"P-256","x":"Y2lQn1EU1Z_M6L_VmJALYsolGxVcUu5vCz6gSKGdTkA","y":"v_iSaWvFI1Q_R7xUfaHHG5C5lH2Bgv3jsqe4Op52VnY"},"salt":"p1wuuu81YTMeDwLTsETX5g==","iv":"LuSfRJiTX32UAxAL","ct":"9Cc12cNUj2FHCj2TN0u/PoiNzCmgE8wjbcsWdeJhkM+zCaQkqUJpRQ265uzXiIYL2Kf+PubsnTFCN8ejJ4TkqLzwJlSTz3PKrE8SjPyizgC39w3wHykGv0okfrdyMHlkhp5uJJHgQ+OSLb9NPESpoUc7GIwFsarLJIzU5oolJlf8MR6tsfAKJVoxOiBZHQSnf8xMVCYFNaAgMahCJiiq14VE8pHBVGT+8KQlWS9w0oGC7KVXWtAsa9l5jrAM5c/CwDbE6zVf6nFwhY+revZ8e6HTCJkyRWcCUZX1N6uU"};
+const b64=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0)),enc=new TextEncoder();
+const ECP={name:'ECDSA',namedCurve:'P-256'},ECH={name:'ECDSA',hash:'SHA-256'};
+async function unlockAdmin(code){try{const base=await crypto.subtle.importKey('raw',enc.encode(code),'PBKDF2',false,['deriveKey']);
+  const aes=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(ADM.salt),iterations:250000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(ADM.iv)},aes,b64(ADM.ct));
+  admKey=await crypto.subtle.importKey('jwk',JSON.parse(new TextDecoder().decode(pt)),ECP,false,['sign']);return true}catch(e){return false}}
+async function signMsg(m){const r=await crypto.subtle.sign(ECH,admKey,enc.encode(m));return btoa(String.fromCharCode(...new Uint8Array(r)))}
+async function verifyMsg(m,sig){try{pubKey=pubKey||await crypto.subtle.importKey('jwk',ADM.pub,ECP,false,['verify']);return await crypto.subtle.verify(ECH,pubKey,b64(sig),enc.encode(m))}catch(e){return false}}
+const evMsg=d=>[d.type,d.fx||'',d.target||'all',d.ts,d.dur,d.amount,d.mult,d.text||''].join('|');
+async function toggleAdmin(){const p=document.getElementById('adminPanel');if(p.classList.contains('open')){p.classList.remove('open');return}
+  if(!admKey){const c=prompt('Geheime code:');if(!c)return;if(!(await unlockAdmin(c.trim()))){alert('Verkeerde code!');return}}
+  adminOK=true;document.getElementById('adminGlobal').style.display=dbh?'block':'none';const ln=document.getElementById('adminLocalNote');ln.style.display=dbh?'none':'block';ln.textContent='⚠️ Geen database-verbinding: globale acties werken alleen op de gepubliceerde link.';p.classList.add('open')}
+async function sendEvent(type,fx){if(!dbh||!adminOK||!admKey)return;const v=id=>document.getElementById(id).value;
+  const dur=Math.min(Math.max(Number(v('evDur'))||60,5),3600),amount=Math.max(Number(v('evAmt'))||0,0);let mult=Math.min(Math.max(Number(v('evMult'))||10,1),1e6);if(type==='slow')mult=1/Math.min(mult,1000);
+  const ts=Date.now(),d={type,fx:fx||'',target:v('evTarget')||'all',ts,dur,amount,mult,text:v('evText').slice(0,120)};d.sig=await signMsg(evMsg(d));
+  dbh.collection('events').doc('e'+ts+Math.random().toString(36).slice(2,6)).set(d).then(()=>toast('✅ Verstuurd: '+type+(fx?' '+fx:''))).catch(()=>toast('❌ Mislukt'))}
+async function adminKick(){const id=document.getElementById('evTarget').value;if(id==='all'||!dbh||!adminOK||!admKey)return;const on=!banned[id],ts=Date.now();
+  const sig=await signMsg('ban|'+id+'|'+on+'|'+ts);dbh.collection('bans').doc(id).set({on,ts,sig}).then(()=>toast(on?'🚫 Speler van leaderboard gehaald':'✅ Speler weer toegestaan')).catch(()=>toast('❌ Mislukt'))}
+function startBans(){dbh.collection('bans').onSnapshot(async s=>{const a=s.docs.map(x=>Object.assign({id:x.id},x.data()));
+  const ok=await Promise.all(a.map(b=>verifyMsg('ban|'+b.id+'|'+b.on+'|'+b.ts,b.sig||'')));banned={};a.forEach((b,i)=>{if(ok[i]&&b.on)banned[b.id]=1});renderLeaderboard()},()=>{})}
+const _rl=renderLeaderboard;renderLeaderboard=function(){const all=players;players=all.filter(p=>!banned[p.id]);try{_rl()}finally{players=all}};
+async function handleEvents(snap){const now=Date.now();let seen=[];try{seen=JSON.parse(localStorage.getItem('aura_seen')||'[]')}catch(e){}
+  const raw=snap.docs.map(x=>x.data()).filter(d=>d&&d.sig&&d.ts),ok=await Promise.all(raw.map(d=>verifyMsg(evMsg(d),d.sig)));
+  raw.filter((d,i)=>ok[i]).sort((a,b)=>a.ts-b.ts).forEach(d=>{d.id=d.sig;if(!(d.target==='all'||!d.target||d.target===myId))return;
+    if(d.type==='clear'){if(d.ts>clearTs){clearTs=d.ts;fxActive={}}return}
+    if(d.ts<=clearTs)return;
+    if(d.type==='boost'||d.type==='slow'||d.type==='fx'){if(d.ts+d.dur*1000>now&&!fxActive[d.id]){fxActive[d.id]=d;if(!seen.includes(d.id)&&now-d.ts<20000){seen.push(d.id);toast(d.type==='boost'?'🚀 Boost x'+format(d.mult)+' voor '+d.dur+'s!':d.type==='slow'?'🐌 Je bent vertraagd voor '+d.dur+'s...':'😈 Admin-troll voor '+d.dur+'s!')}}return}
+    if(seen.includes(d.id)||now-d.ts>600000)return;seen.push(d.id);
+    if(d.type==='gift'){aura+=d.amount;totalEarned+=d.amount;toast('🎁 Admin geeft je '+format(d.amount)+' aura!')}
+    if(d.type==='prestige'){prestigePoints+=Math.floor(d.amount);toast('⭐ +'+Math.floor(d.amount)+' prestige punten!')}
+    if(d.type==='golden'){const c=Math.min(Math.max(Math.floor(d.amount),1),20);for(let i=0;i<c;i++)setTimeout(dropGolden,i*300);toast('💜 Gouden regen!')}
+    if(d.type==='msg')toast('📣 '+String(d.text).slice(0,120))});
+  try{localStorage.setItem('aura_seen',JSON.stringify(seen.slice(-60)))}catch(e){}updateUI()}
+// Kwaliteit: shift-klik koopt 10 gebouwen, Enter bij naam, aria-label
+function buyBuilding(id){const b=buildings.find(x=>x.id===id),n=(window.event&&window.event.shiftKey)?10:1;let k=0;while(k<n&&aura>=getBuildingCost(b)){aura-=getBuildingCost(b);b.owned++;k++}if(k){recalcCps();updateUI();dirty=true}}
+document.getElementById('nameInput').addEventListener('keydown',e=>{if(e.key==='Enter')saveName()});
+document.getElementById('auraBtn').setAttribute('aria-label','Klik op de aura');
+setInterval(applySkin,5000);
+loadGame();applySkin();updateUI();initCloud();
+</script>
+</body>
+</html>
